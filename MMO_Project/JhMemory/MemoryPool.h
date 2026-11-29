@@ -1,5 +1,4 @@
 #pragma once
-#include "pch.h"
 
 #define DEFAULT_MAX_BUCKETSIZE 4096
 
@@ -19,14 +18,14 @@ typedef struct MemoryHeader
 	DWORD		_lineNum;
 	const char* _fileName;
 #endif
-	struct MemoryHeader*	_next;
+	struct MemoryHeader* _next;
 
 } MemoryHeader;
 
 typedef struct Arena
 {
-	BYTE*			_arena;
-	struct Arena*	_next;
+	BYTE* _arena;
+	struct Arena* _next;
 	DWORD			_arenaPos;
 } Arena;
 
@@ -40,7 +39,7 @@ typedef struct MemoryPool
 	DWORD _bucketSize;
 	DWORD _arenaCount;
 	DWORD _arenaSize;
-	
+
 	struct MemoryHeader	_buckethead;
 	Arena				_arenaHead;
 } MemoryPool;
@@ -50,8 +49,7 @@ void* MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWO
 #else 
 void* MemoryHeader_Attach_Release(void* ptr, DWORD size);
 #endif
-
-MemoryHeader*	MemoryHeader_Detach(void* ptr);
+MemoryHeader* MemoryHeader_Detach(void* ptr);
 
 MemoryPool*		MemoryPool_Make(DWORD bucketSize, DWORD reserveCount);
 void			MemoryPool_Release(MemoryPool* pool);

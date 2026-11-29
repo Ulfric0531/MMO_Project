@@ -72,6 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$([System.IO.Path]::GetFullPath('$(SolutionDir)..\Libraries\dll\$(Configuration)\'))</OutDir>
+    <TargetName>$(ProjectName)_$(Configuration)</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -119,7 +120,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <ImportLibrary>$([System.IO.Path]::GetFullPath('$(SolutionDir)..\Libraries\lib\$(Configuration)\JhNet_import.lib'))</ImportLibrary>
+      <ImportLibrary>$([System.IO.Path]::GetFullPath('$(SolutionDir)..\Libraries\lib\$(Configuration)\JhNet_$(Configuration).lib'))</ImportLibrary>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -140,13 +141,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Allocator.h" />
+    <ClInclude Include="..\..\Includes\JhNet_API.h" />
     <ClInclude Include="CorePch.h" />
     <ClInclude Include="ErrorHandler.h" />
     <ClInclude Include="framework.h" />
-    <ClInclude Include="JhNet_Include.h" />
-    <ClInclude Include="MemoryManager.h" />
-    <ClInclude Include="MemoryPool.h" />
     <ClInclude Include="JhNet.h" />
     <ClInclude Include="OverlappedEx.h" />
     <ClInclude Include="pch.h" />
@@ -155,13 +153,10 @@
     <ClInclude Include="SpinLock.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Allocator.c" />
     <ClCompile Include="CorePch.c" />
     <ClCompile Include="dllmain.c" />
     <ClCompile Include="Global.c" />
-    <ClCompile Include="JhNet_Include.c" />
-    <ClCompile Include="MemoryManager.c" />
-    <ClCompile Include="MemoryPool.c" />
+    <ClCompile Include="JhNet_API.c" />
     <ClCompile Include="JhNet.c" />
     <ClCompile Include="OverlappedEx.c" />
     <ClCompile Include="pch.c">

@@ -1,5 +1,4 @@
 #pragma once
-#include "MemoryPool.h"
 
 typedef struct MemoryManager
 {

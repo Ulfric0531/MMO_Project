@@ -12,7 +12,6 @@ typedef enum
 	IOTYPE_CONNECT
 } IoType;
 
-#include "Allocator.h"
 #include "SpinLock.h"
 #include <stdlib.h>
 #include <WinSock2.h>
@@ -26,9 +25,6 @@ typedef enum
 #include "RingBuffer.h"
 #include "Peer.h"
 #include "JhNet.h"
-#include "MemoryPool.h"
-#include "MemoryManager.h"
-#include "Allocator.h"
 
 #include <stdio.h>
 
@@ -43,5 +39,8 @@ extern LPFN_CONNECTEX				JhNet_ConnectEx;
 extern LPFN_DISCONNECTEX			JhNet_DisconnectEx;
 extern LPFN_GETACCEPTEXSOCKADDRS	JhNet_GetAcceptExSockaddrs;
 
-
+extern void (*OnConnect)(DWORD64, DWORD);
+extern void (*OnDisconnect)(DWORD64, DWORD);
+extern void (*OnRecv)(DWORD64, DWORD);
+extern void (*OnAccept)(DWORD64, DWORD);
 

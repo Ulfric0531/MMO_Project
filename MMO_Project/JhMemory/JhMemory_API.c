@@ -1,6 +1,7 @@
 #include "pch.h"
+#define DLL_EXPORT
 
-void* PoolAlloc(DWORD allocSize)
+void* JhAlloc(DWORD allocSize)
 {
     if (allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
     {
@@ -11,7 +12,7 @@ void* PoolAlloc(DWORD allocSize)
     return MemoryHeader_Attach(ptr, allocSize);
 }
 
-void PoolFree(void* ptr)
+void JhFree(void* ptr)
 {
     MemoryHeader* freePtr = MemoryHeader_Detach(ptr);
     if (freePtr->_allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))

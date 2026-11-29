@@ -381,7 +381,7 @@ void JhNet_RecvComplete(Peer* peer, DWORD completedBytes, BOOL isIoCanceled)
 	}
 
 	// 컨텐츠 서버의 콜백함수 호출
-	// OnRecv();
+	OnRecv(peer->_id, peer->_index);
 
 	JhNet_RecvPost(peer);
 }
@@ -443,7 +443,8 @@ void JhNet_ConnectComplete(JhNet* netManager, ConnectOverlap* overlap, BOOL isIo
 	netManager->_peerList[index] = peer;
 	++clientMode_peerId;
 	InterlockedIncrement(&netManager->_currentPeerCount);
-	// 콜백함수 OnConnect() 호출.
+	
+	OnConnect(peer->_id, peer->_index);
 
 }
 
@@ -451,7 +452,7 @@ void JhNet_DisconnectComplete(JhNet* netManager, Peer* peer, BOOL isIoCanceled)
 {
 	closesocket(peer->_socket);
 	// 컨텐츠 서버의 콜백함수 호출
-	// OnDisconnect();
+	OnDisconnect(peer->_id, peer->_index);
 	Peer_DecRefCount(peer);
 }
 
@@ -498,7 +499,7 @@ void JhNet_AcceptComplete(JhNet* netManager, AcceptOverlap* overlap, BOOL isIoCa
 	++serverMode_peerId;
 	InterlockedIncrement(&netManager->_currentPeerCount);
 	overlap->_peer = NULL;
-	// 콜백함수 OnAccept() 호출.
+	OnAccept(overlap->_peer->_id, overlap->_peer->_index);
 	JhNet_AcceptPost(netManager, overlap);
 
 }

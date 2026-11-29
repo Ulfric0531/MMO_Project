@@ -26,7 +26,7 @@ void* MemoryHeader_Attach_Release(void* ptr, DWORD size)
 
 MemoryHeader* MemoryHeader_Detach(void* ptr)
 {
-    return (MemoryHeader*)(ptr) - 1;
+    return (MemoryHeader*)(ptr)-1;
 }
 
 MemoryPool* MemoryPool_Make(DWORD bucketSize, DWORD reserveCount)
@@ -77,7 +77,7 @@ void MemoryPool_Release(MemoryPool* pool)
         arena = arena->_next;
     }
 #endif
-    
+
     // TODO : Arena free Ã³¸®
 }
 
