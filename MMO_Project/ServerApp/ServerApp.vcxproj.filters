@@ -50,14 +50,14 @@
     <ClInclude Include="pch.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Includes\JhNet_Include.h">
-      <Filter>Import</Filter>
-    </ClInclude>
     <ClInclude Include="CallBack.h">
       <Filter>Contents</Filter>
     </ClInclude>
     <ClInclude Include="JobQueue.h">
       <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Includes\JhNet_API.h">
+      <Filter>Import</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

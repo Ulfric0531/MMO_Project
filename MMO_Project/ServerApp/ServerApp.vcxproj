@@ -142,7 +142,7 @@
     <ClCompile Include="PlayerManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\Includes\JhNet_Include.h" />
+    <ClInclude Include="..\..\Includes\JhNet_API.h" />
     <ClInclude Include="CallBack.h" />
     <ClInclude Include="JobQueue.h" />
     <ClInclude Include="pch.h" />
