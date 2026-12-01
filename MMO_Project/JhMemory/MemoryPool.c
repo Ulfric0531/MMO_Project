@@ -1,140 +1,96 @@
 #include "pch.h"
 
-#define CACHE_LINE (64)
-#define MEM_PAGE_SIZE (4096)
-#define EXPECTED_ARENA_SIZE (1024 * 1024)
+#define DEFAULT_POOL_COUNT 64
 
-#ifdef _DEBUG
-void* MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWORD lineNum)
+MemoryPool* MemoryPool_Make()
 {
-    MemoryHeader* header = (MemoryHeader*)ptr;
-    header->_allocSize = size;
-    header->_fileName = fileName;
-    header->_lineNum = lineNum;
-    return (void*)(++header);
-}
-#else
-void* MemoryHeader_Attach_Release(void* ptr, DWORD size)
-{
-    MemoryHeader* header = (MemoryHeader*)ptr;
-    header->_allocSize = size;
+	MemoryPool* memoryManager = (MemoryPool*)malloc(sizeof(MemoryPool));
+	DWORD bucketSize = 32;
+	DWORD sameBucket = 1;
+	for (; bucketSize < 512; bucketSize += 32)
+	{
+		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
+		for (; sameBucket <= bucketSize; ++sameBucket)
+		{
+			memoryManager->_memoryChunks[sameBucket] = chunk;
+		}
+	}
 
-    return (void*)(++header);
-}
-#endif
+	for (; bucketSize < 1024; bucketSize += 64)
+	{
+		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
+		for (; sameBucket <= bucketSize; ++sameBucket)
+		{
+			memoryManager->_memoryChunks[sameBucket] = chunk;
+		}
+	}
 
+	for (; bucketSize < 2048; bucketSize += 256)
+	{
+		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
+		for (; sameBucket <= bucketSize; ++sameBucket)
+		{
+			memoryManager->_memoryChunks[sameBucket] = chunk;
+		}
+	}
 
-MemoryHeader* MemoryHeader_Detach(void* ptr)
-{
-    return (MemoryHeader*)(ptr)-1;
-}
-
-MemoryPool* MemoryPool_Make(DWORD bucketSize, DWORD reserveCount)
-{
-    MemoryPool* newPool = (MemoryPool*)malloc(sizeof(MemoryPool));
-    if (newPool == NULL)
-    {
-        // TODO: 俊矾贸府
-    }
-    newPool->_poolSpinLock = 0;
-    newPool->_arenaSpinLock = 0;
-    newPool->_bucketCount = 0;
-    newPool->_allocCount = 0;
-    newPool->_bucketSize = bucketSize;
-    newPool->_arenaCount = 1;
-    newPool->_buckethead._next = NULL;
-
-    DWORD arenaSize = MemoryPool_CalculateArenaSize(bucketSize);
-    newPool->_arenaSize = arenaSize;
-    Arena* arena = (Arena*)malloc(sizeof(Arena));
-    arena->_arena = (BYTE*)VirtualAlloc(NULL, arenaSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    arena->_arenaPos = 0;
-    arena->_next = NULL;
-    newPool->_arenaHead._next = arena;
-
-    return newPool;
+	for (; bucketSize < DEFAULT_MAX_BUCKETSIZE; bucketSize += 1024)
+	{
+		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
+		for (; sameBucket <= bucketSize; ++sameBucket)
+		{
+			memoryManager->_memoryChunks[sameBucket] = chunk;
+		}
+	}
+	return memoryManager;
 }
 
-void MemoryPool_Release(MemoryPool* pool)
+void MemoryPool_Release(MemoryPool* memoryManager)
 {
-#ifdef _DEBUG
-    Arena* arena = pool->_arenaHead._next;
-    while (arena != NULL)
-    {
-        DWORD pos = 0;
-        while (pos < pool->_arenaSize)
-        {
-            MemoryHeader* header = (MemoryHeader*)(arena->_arena + pos);
-            if (header->_allocSize != 0)
-            {
-                wprintf(L"Memory Leak Detected!\n");
-                wprintf(L"Bucket Size : %d", pool->_bucketSize);
-                wprintf(L"%hs : %d", header->_fileName, header->_lineNum);
-            }
-
-            pos += pool->_bucketSize;
-        }
-        arena = arena->_next;
-    }
-#endif
-
-    // TODO : Arena free 贸府
+	// TODO
 }
 
-
-void MemoryPool_Push(MemoryPool* pool, MemoryHeader* ptr)
+MemoryHeader* MemoryPool_Alloc(MemoryPool* memoryManager, DWORD size)
 {
-    ptr->_allocSize = 0;
-
-    AcquireSpinLock(&pool->_poolSpinLock);
-    ptr->_next = (pool->_buckethead)._next;
-    (pool->_buckethead)._next = ptr;
-    ++pool->_bucketCount;
-    --pool->_allocCount;
-    ReleaseSpinLock(&pool->_poolSpinLock);
+	return MemoryChunk_Pop(memoryManager->_memoryChunks[size + sizeof(MemoryHeader)]);
 }
 
-MemoryHeader* MemoryPool_Pop(MemoryPool* pool)
+void MemoryPool_Free(MemoryPool* memoryManager, MemoryHeader* ptr)
 {
-    AcquireSpinLock(&pool->_poolSpinLock);
-    MemoryHeader* header = pool->_buckethead._next;
-    if (header == NULL)
-    {
-        Arena* arena = pool->_arenaHead._next;
-        if (pool->_arenaSize - arena->_arenaPos == 0)
-        {
-            Arena* newArena = (Arena*)malloc(sizeof(Arena));
-            newArena->_arenaPos = 0;
-            newArena->_arena = (BYTE*)VirtualAlloc(NULL, pool->_arenaSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-            newArena->_next = arena;
-            pool->_arenaHead._next = newArena;
-            arena = newArena;
-            ++pool->_arenaCount;
-        }
-        header = (MemoryHeader*)(arena->_arena + arena->_arenaPos);
-        arena->_arenaPos += pool->_bucketSize;
-        goto exit;
-    }
-    pool->_buckethead._next = header->_next;
+	MemoryChunk_Push(memoryManager->_memoryChunks[ptr->_allocSize + sizeof(MemoryHeader)], ptr);
+}
+
+MemoryManager* MemoryManager_Make()
+{
+	MemoryManager* manager = (MemoryManager*)malloc(sizeof(MemoryManager));
+	manager->_currentPoolCount = 0;
+	manager->_maxPoolCount = DEFAULT_POOL_COUNT;
+	manager->_memoryPools = (MemoryPool**)malloc(sizeof(MemoryPool*) * DEFAULT_POOL_COUNT);
+	InitializeSRWLock(&manager->_poolListLock);
+	return manager;
+}
+
+void MemoryManager_Release(MemoryManager* memoryManager)
+{
+	for (DWORD i = 0; i < memoryManager->_currentPoolCount; ++i)
+	{
+		MemoryPool_Release(memoryManager->_memoryPools[i]);
+	}
+}
+
+LONG MemoryManager_AddPool(MemoryManager* memoryManager)
+{
+	LONG handle = -1;
+
+	AcquireSRWLockExclusive(&memoryManager->_poolListLock);
+	if (memoryManager->_currentPoolCount == memoryManager->_maxPoolCount);
+	{
+		goto exit;
+	}
+	memoryManager->_memoryPools[memoryManager->_currentPoolCount];
+	handle = memoryManager->_currentPoolCount;
+	++memoryManager->_currentPoolCount;
 exit:
-    --pool->_bucketCount;
-    ++pool->_allocCount;
-    ReleaseSpinLock(&pool->_poolSpinLock);
-    return header;
-}
-
-DWORD MemoryPool_CalculateArenaSize(DWORD bucketSize)
-{
-    DWORD a = bucketSize;
-    DWORD b = MEM_PAGE_SIZE;
-
-    while (b != 0)
-    {
-        DWORD temp = b;
-        b = a % b;
-        a = temp;
-    }
-    DWORD minArenaSize = (bucketSize * MEM_PAGE_SIZE) / a;
-    DWORD result = ((EXPECTED_ARENA_SIZE) / minArenaSize) * minArenaSize;
-    return result;
+	ReleaseSRWLockExclusive(&memoryManager->_poolListLock);
+	return handle;
 }

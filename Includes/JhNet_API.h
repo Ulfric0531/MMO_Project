@@ -5,7 +5,7 @@
 #endif
 #include <Windows.h>
 
-typedef struct MemoryPool MemoryPool;
+typedef struct MemoryPool MemoryChunk;
 
 DLL_PROC LONG JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
 DLL_PROC LONG JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
