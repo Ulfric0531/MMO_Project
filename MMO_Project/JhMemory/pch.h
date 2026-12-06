@@ -13,7 +13,8 @@
 #include <stdio.h>
 #include "MemoryChunk.h"
 #include "MemoryPool.h"
-#include "JhMemory_API.h"
+#include "../..//Includes//JhMemory_API.h"
 #include "SpinLock.h"
+#include "Global.h"
 
 #endif //PCH_H

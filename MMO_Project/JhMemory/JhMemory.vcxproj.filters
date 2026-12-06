@@ -10,9 +10,6 @@
     <ClInclude Include="MemoryPool.h">
       <Filter>Main</Filter>
     </ClInclude>
-    <ClInclude Include="JhMemory_API.h">
-      <Filter>Export</Filter>
-    </ClInclude>
     <ClInclude Include="SpinLock.h">
       <Filter>Utils</Filter>
     </ClInclude>
@@ -21,6 +18,9 @@
     </ClInclude>
     <ClInclude Include="Global.h">
       <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Includes\JhMemory_API.h">
+      <Filter>Export</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -2,15 +2,6 @@
 
 #define DEFAULT_MAX_BUCKETSIZE 4096
 
-#ifdef _DEBUG
-#define MemoryHeader_Attach(ptr, size) \
-MemoryHeader_Attach_Debug(ptr, size, __FILE__, __LINE__)
-#else
-#define MemoryHeader_Attach(ptr, size) \
-MemoryHeader_Attach_Release(ptr, size)
-#endif
-
-
 typedef struct MemoryHeader
 {
 	DWORD _allocSize;
@@ -44,12 +35,9 @@ typedef struct MemoryChunk
 	Arena				_arenaHead;
 } MemoryChunk;
 
-#ifdef _DEBUG
-void* MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWORD lineNum);
-#else 
-void* MemoryHeader_Attach_Release(void* ptr, DWORD size);
-#endif
-MemoryHeader* MemoryHeader_Detach(void* ptr);
+void*			MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWORD lineNum);
+void*			MemoryHeader_Attach_Release(void* ptr, DWORD size);
+MemoryHeader*	MemoryHeader_Detach(void* ptr);
 
 MemoryChunk*	MemoryChunk_Make(DWORD bucketSize, DWORD reserveCount);
 void			MemoryChunk_Release(MemoryChunk* pool);

@@ -1,16 +1,27 @@
 #include "pch.h"
 #define DLL_EXPORT
-#include "JhMemory_API.h"
+#include "../..//Includes/JhMemory_API.h"
 
-DLL_PROC void* JhMemory_Alloc(DWORD allocSize, LONG poolHandle)
+DLL_PROC void* JhMemory_Alloc_Debug(DWORD allocSize, LONG poolHandle, const char* file, DWORD line)
 {
     if (allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
     {
         void* ptr = malloc(allocSize + sizeof(MemoryHeader));
-        return MemoryHeader_Attach(ptr, allocSize);
+        return MemoryHeader_Attach_Debug(ptr, allocSize, file, line);
     }
     MemoryHeader* ptr = MemoryPool_Alloc(NULL, allocSize);
-    return MemoryHeader_Attach(ptr, allocSize);
+    return MemoryHeader_Attach_Debug(ptr, allocSize, file, line);
+}
+
+DLL_PROC void* JhMemory_Alloc_Release(DWORD allocSize, LONG poolHandle)
+{
+    if (allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
+    {
+        void* ptr = malloc(allocSize + sizeof(MemoryHeader));
+        return MemoryHeader_Attach_Release(ptr, allocSize);
+    }
+    MemoryHeader* ptr = MemoryPool_Alloc(NULL, allocSize);
+    return MemoryHeader_Attach_Release(ptr, allocSize);
 }
 
 DLL_PROC void JhMemory_Free(void* ptr, LONG poolHandle)
@@ -24,17 +35,33 @@ DLL_PROC void JhMemory_Free(void* ptr, LONG poolHandle)
     MemoryPool_Free(NULL, freePtr);
 }
 
-DLL_PROC void JhMemory_StartService()
+DLL_PROC BOOL JhMemory_StartService()
 {
-    return;
+    if (g_MemoryManager != NULL)
+    {
+        return FALSE;
+    }
+    g_MemoryManager = MemoryManager_Make();
+    return TRUE;
 }
 
 DLL_PROC void JhMemory_StopService()
 {
-    return;
+    if (g_MemoryManager == NULL)
+    {
+        return FALSE;
+    }
+    MemoryManager_Release(g_MemoryManager);
+    return TRUE;
 }
 
 DLL_PROC LONG JhMemory_MakeMemoryPool()
 {
-    return 0;
+    if (g_MemoryManager == NULL)
+    {
+        return -1;
+    }
+    MemoryPool* newPool = MemoryPool_Make();
+    LONG poolHandle = MemoryManager_AddPool(g_MemoryManager, newPool);
+    return poolHandle;
 }

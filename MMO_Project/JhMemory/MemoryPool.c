@@ -78,7 +78,7 @@ void MemoryManager_Release(MemoryManager* memoryManager)
 	}
 }
 
-LONG MemoryManager_AddPool(MemoryManager* memoryManager)
+LONG MemoryManager_AddPool(MemoryManager* memoryManager, MemoryPool* pool)
 {
 	LONG handle = -1;
 
@@ -87,7 +87,7 @@ LONG MemoryManager_AddPool(MemoryManager* memoryManager)
 	{
 		goto exit;
 	}
-	memoryManager->_memoryPools[memoryManager->_currentPoolCount];
+	memoryManager->_memoryPools[memoryManager->_currentPoolCount] = pool;
 	handle = memoryManager->_currentPoolCount;
 	++memoryManager->_currentPoolCount;
 exit:

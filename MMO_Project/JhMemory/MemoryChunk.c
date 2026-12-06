@@ -4,7 +4,6 @@
 #define MEM_PAGE_SIZE (4096)
 #define EXPECTED_ARENA_SIZE (1024 * 1024)
 
-#ifdef _DEBUG
 void* MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWORD lineNum)
 {
     MemoryHeader* header = (MemoryHeader*)ptr;
@@ -13,7 +12,7 @@ void* MemoryHeader_Attach_Debug(void* ptr, DWORD size, const char* fileName, DWO
     header->_lineNum = lineNum;
     return (void*)(++header);
 }
-#else
+
 void* MemoryHeader_Attach_Release(void* ptr, DWORD size)
 {
     MemoryHeader* header = (MemoryHeader*)ptr;
@@ -21,8 +20,6 @@ void* MemoryHeader_Attach_Release(void* ptr, DWORD size)
 
     return (void*)(++header);
 }
-#endif
-
 
 MemoryHeader* MemoryHeader_Detach(void* ptr)
 {
@@ -44,7 +41,7 @@ MemoryChunk* MemoryChunk_Make(DWORD bucketSize, DWORD reserveCount)
     newChunk->_arenaCount = 1;
     newChunk->_buckethead._next = NULL;
 
-    DWORD arenaSize = MemoryPool_CalculateArenaSize(bucketSize);
+    DWORD arenaSize = MemoryChunk_CalculateArenaSize(bucketSize);
     newChunk->_arenaSize = arenaSize;
     Arena* arena = (Arena*)malloc(sizeof(Arena));
     arena->_arena = (BYTE*)VirtualAlloc(NULL, arenaSize, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);

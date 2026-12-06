@@ -22,4 +22,4 @@ void			MemoryPool_Free(MemoryPool* memoryManager, MemoryHeader* ptr);
 
 MemoryManager*	MemoryManager_Make();
 void			MemoryManager_Release(MemoryManager* memoryManager);
-LONG			MemoryManager_AddPool(MemoryManager* memoryManager);
+LONG			MemoryManager_AddPool(MemoryManager* memoryManager, MemoryPool* pool);

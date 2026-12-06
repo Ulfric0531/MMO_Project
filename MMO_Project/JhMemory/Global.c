@@ -1,1 +1,2 @@
-#include "Global.h"
+#include "pch.h"
+MemoryManager* g_MemoryManager = NULL;

@@ -12,6 +12,7 @@ typedef enum
 	IOTYPE_CONNECT
 } IoType;
 
+#include "../../Includes/JhMemory_API.h"
 #include "SpinLock.h"
 #include <stdlib.h>
 #include <WinSock2.h>
