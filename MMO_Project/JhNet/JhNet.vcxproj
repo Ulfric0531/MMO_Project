@@ -147,6 +147,7 @@
     <ClInclude Include="CorePch.h" />
     <ClInclude Include="ErrorHandler.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="Global.h" />
     <ClInclude Include="JhNet.h" />
     <ClInclude Include="OverlappedEx.h" />
     <ClInclude Include="pch.h" />

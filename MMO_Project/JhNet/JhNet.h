@@ -8,6 +8,7 @@ typedef struct Peer Peer;
 typedef struct EmergencyBuffer EmergencyBuffer;
 typedef enum NetMode NetMode;
 
+
 typedef struct JhNet
 {
 	SOCKET			_socket;
@@ -20,6 +21,14 @@ typedef struct JhNet
 	volatile LONG	_currentPeerCount;
 	NetMode			_netMode;
 } JhNet;
+
+typedef struct NetManager
+{
+	JhNet** _netList;
+	DWORD	_currentNetCount;
+	DWORD	_maxNetCount;
+	SRWLOCK	_netListLock;
+} NetManager;
 
 JhNet*		JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode);
 BOOL		JhNet_AddPeer(JhNet* netManager, Peer* peer);
