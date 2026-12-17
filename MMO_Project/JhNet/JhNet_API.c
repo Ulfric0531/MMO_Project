@@ -4,11 +4,13 @@
 
 DLL_PROC LONG JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
 {
+	LONG JhNetHandle;
 	return 0;
 }
 
 DLL_PROC LONG JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
 {
+	LONG JhNetHandle;
 	return 0;
 }
 

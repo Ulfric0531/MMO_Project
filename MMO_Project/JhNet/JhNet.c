@@ -3,12 +3,12 @@
 DWORD64 serverMode_peerId = 0;
 DWORD64 clientMode_peerId = 0;
 
-JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode)
+BOOL JhNet_InitNetManager(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode)
 {
 	WSADATA wsa;
 	WSAStartup(MAKEWORD(2, 2), &wsa);
 
-	JhNet* jhNet = (JhNet*)malloc(sizeof(JhNet));
+	JhNet* jhNet = out_JhNet;
 	jhNet->_netMode = netMode;
 
 	int bindRetval;
@@ -32,6 +32,7 @@ JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount,
 		{
 			errCode = WSAGetLastError();
 			wprintf(L"Listen Socket bind() error : %d", errCode);
+			return FALSE;
 		}
 
 		listenRetval = listen(jhNet->_socket, SOMAXCONN);
@@ -39,6 +40,7 @@ JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount,
 		{
 			errCode = WSAGetLastError();
 			wprintf(L"Listen Socket listen() error : %d", errCode);
+			return FALSE;
 		}
 
 		struct linger lingerOption;
@@ -49,6 +51,7 @@ JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount,
 		{
 			errCode = WSAGetLastError();
 			wprintf(L"Listen Socket Linger setsockopt() error : %d", errCode);
+			return FALSE;
 		}
 
 		BOOL reuseAddrOption = TRUE;
@@ -57,6 +60,7 @@ JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount,
 		{
 			errCode = WSAGetLastError();
 			wprintf(L"Listen Socket Reuse Address setsockopt() error : %d", errCode);
+			return FALSE;
 		}
 		break;
 
@@ -67,11 +71,11 @@ JhNet* JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount,
 		InetPton(AF_INET, serverIp, &jhNet->_serverAddr.sin_addr);
 		break;
 	default:
-		return NULL;
+		return FALSE;
 	}
 	jhNet->_mainIocp = CreateIoCompletionPort(INVALID_HANDLE_VALUE, 0, 0, threadCount);
 
-	return jhNet;
+	return TRUE;
 	
 }
 

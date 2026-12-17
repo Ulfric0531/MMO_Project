@@ -1,7 +1,7 @@
 #pragma once
 
-#define MAX_PEER_COUNT (10000)
-
+#define DEFAULT_MAX_PEER_COUNT 10000
+#define DEFAULT_MAX_NETMANAGER_COUNT 8
 typedef struct OverlappedEx OverlappedEx;
 typedef struct RingBuffer RingBuffer;
 typedef struct Peer Peer;
@@ -15,22 +15,14 @@ typedef struct JhNet
 	SOCKADDR_IN		_serverAddr;
 	HANDLE			_mainIocp;
 	HANDLE			_acceptDisconnectIocp;
-	Peer*			_peerList[MAX_PEER_COUNT];
+	Peer*			_peerList[DEFAULT_MAX_PEER_COUNT];
 	SRWLOCK			_peerListLock;
 	DWORD			_maxPeerCount;
 	volatile LONG	_currentPeerCount;
 	NetMode			_netMode;
 } JhNet;
 
-typedef struct NetManager
-{
-	JhNet** _netList;
-	DWORD	_currentNetCount;
-	DWORD	_maxNetCount;
-	SRWLOCK	_netListLock;
-} NetManager;
-
-JhNet*		JhNet_MakeNetManager(WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode);
+BOOL		JhNet_InitNetManager(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode);
 BOOL		JhNet_AddPeer(JhNet* netManager, Peer* peer);
 BOOL		JhNet_DeletePeer(JhNet* netManager, DWORD peerIndex, DWORD64 peerId);
 void		JhNet_InitWinSockEx();
