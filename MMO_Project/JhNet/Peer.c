@@ -1,10 +1,10 @@
 #include "pch.h"
 
-void Peer_Init(Peer* out_Peer, SOCKET socket, SOCKADDR_IN addr, DWORD64 id, DWORD index)
+void Peer_Init(Peer* out_Peer, SOCKET socket, SOCKADDR_IN remoteAddr, DWORD64 id, DWORD index)
 {
 	InitializeSRWLock(&out_Peer->_sendBufferLock);
 	out_Peer->_socket = socket;
-	memcpy(&out_Peer->_addr, &addr, sizeof(SOCKADDR_IN));
+	memcpy(&out_Peer->_remoteAddr, &remoteAddr, sizeof(SOCKADDR_IN));
 	out_Peer->_id = id;
 	out_Peer->_index = index;
 	RingBuffer_Init(&out_Peer->_recvBuffer, DEFAULT_RECVBUFF_SIZE);
