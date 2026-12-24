@@ -2,16 +2,24 @@
 #define DLL_EXPORT
 #include "../../Includes/JhNet_API.h"
 
-DLL_PROC LONG JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
+DLL_PROC BOOL JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
 {
-	LONG JhNetHandle;
-	return 0;
+	if (g_ServerService != NULL)
+	{
+		return FALSE;
+	}
+	g_ServerService = (JhNet*)malloc(sizeof(JhNet));
+	return TRUE;
 }
 
-DLL_PROC LONG JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
+DLL_PROC BOOL JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount)
 {
-	LONG JhNetHandle;
-	return 0;
+	if (g_ClientService != NULL)
+	{
+		return FALSE;
+	}
+	g_ClientService = (JhNet*)malloc(sizeof(JhNet));
+	return TRUE;
 }
 
 DLL_PROC BOOL JhNet_Send(BYTE* buffer, DWORD size)

@@ -3,7 +3,7 @@
 DWORD64 serverMode_peerId = 0;
 DWORD64 clientMode_peerId = 0;
 
-BOOL JhNet_InitNetManager(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode)
+BOOL JhNet_InitJhNet(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode)
 {
 	WSADATA wsa;
 	WSAStartup(MAKEWORD(2, 2), &wsa);

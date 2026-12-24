@@ -1,7 +1,7 @@
 #include "pch.h"
 
 JhNet* g_ServerService = NULL;
-JhNet* g_ClientSerivce = NULL;
+JhNet* g_ClientService = NULL;
 
 LPFN_ACCEPTEX				JhNet_AcceptEx = NULL;
 LPFN_CONNECTEX				JhNet_ConnectEx = NULL;

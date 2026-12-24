@@ -7,8 +7,8 @@
 
 typedef struct MemoryPool MemoryChunk;
 
-DLL_PROC LONG JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
-DLL_PROC LONG JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
+DLL_PROC BOOL JhNet_ServerServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
+DLL_PROC BOOL JhNet_ClientServiceStart(DWORD maxPeerCount, DWORD iocpThreadCount);
 DLL_PROC BOOL JhNet_Connect(LONG serviceHandle, WCHAR* serverIp, WORD serverPort);
 DLL_PROC BOOL JhNet_Send(BYTE* buffer, DWORD size);
 

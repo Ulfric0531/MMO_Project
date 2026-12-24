@@ -22,7 +22,7 @@ typedef struct JhNet
 	NetMode			_netMode;
 } JhNet;
 
-BOOL		JhNet_InitNetManager(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode);
+BOOL		JhNet_InitJhNet(JhNet* out_JhNet, WCHAR* serverIp, WORD serverPort, DWORD threadCount, NetMode netMode);
 BOOL		JhNet_AddPeer(JhNet* netManager, Peer* peer);
 BOOL		JhNet_DeletePeer(JhNet* netManager, DWORD peerIndex, DWORD64 peerId);
 void		JhNet_InitWinSockEx();
