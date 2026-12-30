@@ -1,2 +1,2 @@
 #include "pch.h"
-MemoryManager* g_MemoryManager = NULL;
+MemoryPool* g_MemoryPool = NULL;

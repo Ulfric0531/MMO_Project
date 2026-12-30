@@ -117,7 +117,7 @@ exit:
 	ReleaseSRWLockExclusive(&netManager->_peerListLock);
 	if (retVal == TRUE)
 	{
-		PoolFree(peer);
+		JhMemory_Free(peer);
 	}
 	return retVal;
 }
@@ -189,9 +189,9 @@ void JhNet_TrySendPost(Peer* peer, BYTE* buffer, DWORD size)
 
 	if (enqueueResult == FALSE)
 	{
-		sendBuffer = PoolAlloc(sizeof(EmergencyBuffer));
+		sendBuffer = JhMemory_Alloc(sizeof(EmergencyBuffer));
 		sendBuffer->_size = size;
-		sendBuffer->_buffer = PoolAlloc(sizeof(size));
+		sendBuffer->_buffer = JhMemory_Alloc(size);
 		memcpy_s(sendBuffer->_buffer, size, buffer, size);
 
 		AcquireSRWLockExclusive(&peer->_emergencyBufferLock);
@@ -236,7 +236,7 @@ void JhNet_SendPost(Peer* peer)
 	OverlappedEx_Clear((OverlappedEx*)&peer->_sendOverlap);
 
 	AcquireSRWLockExclusive(&peer->_emergencyBufferLock);
-	if (&peer->_emergencyBufferHead != NULL)
+	if (peer->_emergencyBufferHead != NULL)
 	{
 		count = peer->_emergencyBufferCount;
 
@@ -247,7 +247,7 @@ void JhNet_SendPost(Peer* peer)
 	}
 	ReleaseSRWLockExclusive(&peer->_emergencyBufferLock);
 
-	WSABUF* wsaBuf = (WSABUF*)(PoolAlloc(sizeof(WSABUF) * count + 2));
+	WSABUF* wsaBuf = (WSABUF*)(JhMemory_Alloc(sizeof(WSABUF) * count + 2));
 	EmergencyBuffer* onFlightBuffer = peer->_sendOverlap._onFlightList;
 	while (onFlightBuffer != NULL)
 	{
@@ -268,7 +268,7 @@ void JhNet_SendPost(Peer* peer)
 	wsaBuf[idx + 1].len = remainSize;
 
 	retVal = WSASend(peer->_socket, wsaBuf, count + 2, &numOfBytes, &flags, (LPOVERLAPPED)(&peer->_sendOverlap), NULL);
-	PoolFree(wsaBuf);
+	JhMemory_Free(wsaBuf);
 
 	if (retVal == SOCKET_ERROR)
 	{
@@ -295,7 +295,7 @@ BOOL JhNet_ConnectPost(JhNet* netManager, ConnectOverlap* reservedOverlap)
 	if (reservedOverlap == NULL)
 	{
 		SOCKET socket = WSASocket(AF_INET, SOCK_STREAM, 0, NULL, 0, WSA_FLAG_OVERLAPPED);
-		reservedOverlap = PoolAlloc(sizeof(ConnectOverlap));
+		reservedOverlap = JhMemory_Alloc(sizeof(ConnectOverlap));
 		OverlappedEx_Init((OverlappedEx*)reservedOverlap, IOTYPE_CONNECT, socket, NULL);
 		OverlappedEx_Clear((OverlappedEx*)reservedOverlap);
 	}
@@ -351,14 +351,14 @@ void JhNet_AcceptPost(JhNet* netManager, AcceptOverlap* reservedOverlap)
 	if (reservedOverlap == NULL)
 	{
 		SOCKET clientSock = WSASocket(AF_INET, SOCK_STREAM, 0, NULL, 0, WSA_FLAG_OVERLAPPED);
-		Peer* reservedPeer = PoolAlloc(sizeof(Peer));
-		reservedOverlap = PoolAlloc(sizeof(AcceptOverlap));
+		Peer* reservedPeer = JhMemory_Alloc(sizeof(Peer));
+		reservedOverlap = JhMemory_Alloc(sizeof(AcceptOverlap));
 		OverlappedEx_Init(reservedOverlap, IOTYPE_ACCEPT, clientSock, reservedPeer);
 		OverlappedEx_Clear((OverlappedEx*)reservedOverlap);
 	}
 	else if (reservedOverlap->_peer == NULL)
 	{
-		reservedOverlap->_peer = PoolAlloc(sizeof(Peer));
+		reservedOverlap->_peer = JhMemory_Alloc(sizeof(Peer));
 	}
 
 	retVal = JhNet_AcceptEx(netManager->_socket, reservedOverlap->_clientSock, reservedOverlap->_addr, 0, sizeof(SOCKADDR_IN) + 16, sizeof(SOCKADDR_IN) + 16, &bytesReceived, (OVERLAPPED*)reservedOverlap);
@@ -442,7 +442,7 @@ void JhNet_ConnectComplete(JhNet* netManager, ConnectOverlap* overlap, BOOL isIo
 		closesocket(overlap->_clientSock);
 		return;
 	}
-	Peer* peer = PoolAlloc(sizeof(Peer));
+	Peer* peer = JhMemory_Alloc(sizeof(Peer));
 	Peer_Init(peer, overlap->_clientSock, netManager->_serverAddr, clientMode_peerId, index);
 	netManager->_peerList[index] = peer;
 	++clientMode_peerId;
@@ -502,8 +502,8 @@ void JhNet_AcceptComplete(JhNet* netManager, AcceptOverlap* overlap, BOOL isIoCa
 	netManager->_peerList[index] = overlap->_peer;
 	++serverMode_peerId;
 	InterlockedIncrement(&netManager->_currentPeerCount);
-	overlap->_peer = NULL;
 	OnAccept(overlap->_peer->_id, overlap->_peer->_index);
+	overlap->_peer = NULL;
 	JhNet_AcceptPost(netManager, overlap);
 
 }

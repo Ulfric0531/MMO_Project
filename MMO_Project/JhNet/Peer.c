@@ -32,10 +32,10 @@ void Peer_Release(Peer* peer)
 	while (peer->_emergencyBufferHead == NULL)
 	{
 		EmergencyBuffer* next = peer->_emergencyBufferHead->_next;
-		PoolFree(peer->_emergencyBufferHead);
+		JhMemory_Free(peer->_emergencyBufferHead);
 		peer->_emergencyBufferHead = next;
 	}
-	PoolFree(peer);
+	JhMemory_Free(peer);
 }
 
 void Peer_IncRefCount(Peer* peer)

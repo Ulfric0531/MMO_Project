@@ -1,8 +1,8 @@
 #include "pch.h"
-#define DLL_EXPORT
+#define JHMEMORY_EXPORTS
 #include "../..//Includes/JhMemory_API.h"
 
-DLL_PROC void* JhMemory_Alloc_Debug(DWORD allocSize, LONG poolHandle, const char* file, DWORD line)
+DLL_PROC void* JhMemory_Alloc_Debug(DWORD allocSize, const char* file, DWORD line)
 {
     if (allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
     {
@@ -13,7 +13,7 @@ DLL_PROC void* JhMemory_Alloc_Debug(DWORD allocSize, LONG poolHandle, const char
     return MemoryHeader_Attach_Debug(ptr, allocSize, file, line);
 }
 
-DLL_PROC void* JhMemory_Alloc_Release(DWORD allocSize, LONG poolHandle)
+DLL_PROC void* JhMemory_Alloc_Release(DWORD allocSize)
 {
     if (allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
     {
@@ -24,7 +24,7 @@ DLL_PROC void* JhMemory_Alloc_Release(DWORD allocSize, LONG poolHandle)
     return MemoryHeader_Attach_Release(ptr, allocSize);
 }
 
-DLL_PROC void JhMemory_Free(void* ptr, LONG poolHandle)
+DLL_PROC void JhMemory_Free(void* ptr)
 {
     MemoryHeader* freePtr = MemoryHeader_Detach(ptr);
     if (freePtr->_allocSize > DEFAULT_MAX_BUCKETSIZE - sizeof(MemoryHeader))
@@ -37,31 +37,23 @@ DLL_PROC void JhMemory_Free(void* ptr, LONG poolHandle)
 
 DLL_PROC BOOL JhMemory_StartService()
 {
-    if (g_MemoryManager != NULL)
+    if (g_MemoryPool != NULL)
     {
         return FALSE;
     }
-    g_MemoryManager = MemoryManager_Make();
+    g_MemoryPool = (MemoryPool*)malloc(sizeof(MemoryPool));
+    MemoryPool_Init(g_MemoryPool);
     return TRUE;
 }
 
-DLL_PROC void JhMemory_StopService()
+DLL_PROC BOOL JhMemory_StopService()
 {
-    if (g_MemoryManager == NULL)
+    if (g_MemoryPool == NULL)
     {
         return FALSE;
     }
-    MemoryManager_Release(g_MemoryManager);
+    MemoryPool_Release(g_MemoryPool);
+    g_MemoryPool = NULL;
     return TRUE;
 }
 
-DLL_PROC LONG JhMemory_MakeMemoryPool()
-{
-    if (g_MemoryManager == NULL)
-    {
-        return -1;
-    }
-    MemoryPool* newPool = MemoryPool_Make();
-    LONG poolHandle = MemoryManager_AddPool(g_MemoryManager, newPool);
-    return poolHandle;
-}

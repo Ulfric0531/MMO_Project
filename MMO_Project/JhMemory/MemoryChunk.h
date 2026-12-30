@@ -40,7 +40,7 @@ void*			MemoryHeader_Attach_Release(void* ptr, DWORD size);
 MemoryHeader*	MemoryHeader_Detach(void* ptr);
 
 MemoryChunk*	MemoryChunk_Make(DWORD bucketSize, DWORD reserveCount);
-void			MemoryChunk_Release(MemoryChunk* pool);
-void			MemoryChunk_Push(MemoryChunk* pool, MemoryHeader* ptr);
-MemoryHeader*	MemoryChunk_Pop(MemoryChunk* pool);
+void			MemoryChunk_Release(MemoryChunk* chunk);
+void			MemoryChunk_Push(MemoryChunk* chunk, MemoryHeader* ptr);
+MemoryHeader*	MemoryChunk_Pop(MemoryChunk* chunk);
 DWORD			MemoryChunk_CalculateArenaSize(DWORD bucketSize);

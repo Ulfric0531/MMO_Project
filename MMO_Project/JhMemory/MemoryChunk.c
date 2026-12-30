@@ -52,24 +52,24 @@ MemoryChunk* MemoryChunk_Make(DWORD bucketSize, DWORD reserveCount)
     return newChunk;
 }
 
-void MemoryChunk_Release(MemoryChunk* pool)
+void MemoryChunk_Release(MemoryChunk* chunk)
 {
 #ifdef _DEBUG
-    Arena* arena = pool->_arenaHead._next;
+    Arena* arena = chunk->_arenaHead._next;
     while (arena != NULL)
     {
         DWORD pos = 0;
-        while (pos < pool->_arenaSize)
+        while (pos < chunk->_arenaSize)
         {
             MemoryHeader* header = (MemoryHeader*)(arena->_arena + pos);
             if (header->_allocSize != 0)
             {
                 wprintf(L"Memory Leak Detected!\n");
-                wprintf(L"Bucket Size : %d", pool->_bucketSize);
+                wprintf(L"Bucket Size : %d", chunk->_bucketSize);
                 wprintf(L"%hs : %d", header->_fileName, header->_lineNum);
             }
 
-            pos += pool->_bucketSize;
+            pos += chunk->_bucketSize;
         }
         arena = arena->_next;
     }

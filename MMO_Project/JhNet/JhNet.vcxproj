@@ -123,6 +123,7 @@
       <EnableUAC>false</EnableUAC>
       <ImportLibrary>$([System.IO.Path]::GetFullPath('$(SolutionDir)..\Libraries\lib\$(Configuration)\JhNet_$(Configuration).lib'))</ImportLibrary>
       <AdditionalLibraryDirectories>$([System.IO.Path]::GetFullPath('$(SolutionDir)..\Libraries\lib\$(Configuration)\'));%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>JhMemory_$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">

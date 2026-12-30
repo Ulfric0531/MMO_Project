@@ -1,7 +1,7 @@
 #pragma once
 
-extern JhNet* g_ServerService = NULL;
-extern JhNet* g_ClientService = NULL;
+extern JhNet* g_ServerService;
+extern JhNet* g_ClientService;
 
 extern LPFN_ACCEPTEX				JhNet_AcceptEx;
 extern LPFN_CONNECTEX				JhNet_ConnectEx;

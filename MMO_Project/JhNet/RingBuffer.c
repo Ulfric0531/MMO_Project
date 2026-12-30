@@ -5,12 +5,12 @@ void RingBuffer_Init(RingBuffer* ringBuffer, DWORD bufferSize)
 	ringBuffer->_front = 0;
 	ringBuffer->_rear = 0;
 	ringBuffer->_maxBufferSize = bufferSize + 1;
-	ringBuffer->_buffer = PoolAlloc(bufferSize + 1);
+	ringBuffer->_buffer = JhMemory_Alloc(bufferSize + 1);
 }
 
 void RingBuffer_Release(RingBuffer* ringBuffer)
 {
-	PoolFree(ringBuffer);
+	JhMemory_Free(ringBuffer);
 }
 
 void RingBuffer_ClearBuffer(RingBuffer* ringBuffer)

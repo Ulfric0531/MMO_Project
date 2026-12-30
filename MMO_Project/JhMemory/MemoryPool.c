@@ -2,9 +2,8 @@
 
 #define DEFAULT_POOL_COUNT 64
 
-MemoryPool* MemoryPool_Make()
+MemoryPool* MemoryPool_Init(MemoryPool* pool)
 {
-	MemoryPool* memoryManager = (MemoryPool*)malloc(sizeof(MemoryPool));
 	DWORD bucketSize = 32;
 	DWORD sameBucket = 1;
 	for (; bucketSize < 512; bucketSize += 32)
@@ -12,7 +11,7 @@ MemoryPool* MemoryPool_Make()
 		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
 		for (; sameBucket <= bucketSize; ++sameBucket)
 		{
-			memoryManager->_memoryChunks[sameBucket] = chunk;
+			pool->_memoryChunks[sameBucket] = chunk;
 		}
 	}
 
@@ -21,7 +20,7 @@ MemoryPool* MemoryPool_Make()
 		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
 		for (; sameBucket <= bucketSize; ++sameBucket)
 		{
-			memoryManager->_memoryChunks[sameBucket] = chunk;
+			pool->_memoryChunks[sameBucket] = chunk;
 		}
 	}
 
@@ -30,7 +29,7 @@ MemoryPool* MemoryPool_Make()
 		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
 		for (; sameBucket <= bucketSize; ++sameBucket)
 		{
-			memoryManager->_memoryChunks[sameBucket] = chunk;
+			pool->_memoryChunks[sameBucket] = chunk;
 		}
 	}
 
@@ -39,10 +38,10 @@ MemoryPool* MemoryPool_Make()
 		MemoryChunk* chunk = MemoryChunk_Make(bucketSize, 0);
 		for (; sameBucket <= bucketSize; ++sameBucket)
 		{
-			memoryManager->_memoryChunks[sameBucket] = chunk;
+			pool->_memoryChunks[sameBucket] = chunk;
 		}
 	}
-	return memoryManager;
+	return pool;
 }
 
 void MemoryPool_Release(MemoryPool* memoryManager)
@@ -58,39 +57,4 @@ MemoryHeader* MemoryPool_Alloc(MemoryPool* memoryManager, DWORD size)
 void MemoryPool_Free(MemoryPool* memoryManager, MemoryHeader* ptr)
 {
 	MemoryChunk_Push(memoryManager->_memoryChunks[ptr->_allocSize + sizeof(MemoryHeader)], ptr);
-}
-
-MemoryManager* MemoryManager_Make()
-{
-	MemoryManager* manager = (MemoryManager*)malloc(sizeof(MemoryManager));
-	manager->_currentPoolCount = 0;
-	manager->_maxPoolCount = DEFAULT_POOL_COUNT;
-	manager->_memoryPools = (MemoryPool**)malloc(sizeof(MemoryPool*) * DEFAULT_POOL_COUNT);
-	InitializeSRWLock(&manager->_poolListLock);
-	return manager;
-}
-
-void MemoryManager_Release(MemoryManager* memoryManager)
-{
-	for (DWORD i = 0; i < memoryManager->_currentPoolCount; ++i)
-	{
-		MemoryPool_Release(memoryManager->_memoryPools[i]);
-	}
-}
-
-LONG MemoryManager_AddPool(MemoryManager* memoryManager, MemoryPool* pool)
-{
-	LONG handle = -1;
-
-	AcquireSRWLockExclusive(&memoryManager->_poolListLock);
-	if (memoryManager->_currentPoolCount == memoryManager->_maxPoolCount);
-	{
-		goto exit;
-	}
-	memoryManager->_memoryPools[memoryManager->_currentPoolCount] = pool;
-	handle = memoryManager->_currentPoolCount;
-	++memoryManager->_currentPoolCount;
-exit:
-	ReleaseSRWLockExclusive(&memoryManager->_poolListLock);
-	return handle;
 }

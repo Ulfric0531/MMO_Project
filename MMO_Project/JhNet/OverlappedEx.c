@@ -54,7 +54,7 @@ void OverlappedEx_Release(OverlappedEx* out_OverlappedEx)
 		break;
 	}
 	}
-	PoolFree(out_OverlappedEx);
+	JhMemory_Free(out_OverlappedEx);
 }
 
 void OverlappedEx_Clear(OverlappedEx* out_OverlappedEx)

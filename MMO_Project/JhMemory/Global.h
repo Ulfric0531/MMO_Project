@@ -1,4 +1,4 @@
 #pragma once
-typedef struct MemoryManager MemoryManager;
+typedef struct MemoryPool MemoryPool;
 
-extern MemoryManager* g_MemoryManager;
+extern MemoryPool* g_MemoryPool;
