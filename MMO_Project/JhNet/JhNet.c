@@ -401,17 +401,22 @@ void JhNet_SendComplete(Peer* peer, DWORD completedBytes, BOOL isIoCanceled)
 		Peer_DecRefCount(peer);
 	}
 	RingBuffer_MoveFront(&peer->_sendBuffer, completedBytes);
+	InterlockedExchange(&peer->_onSend, 0);
+
 	LONG front = RingBuffer_GetFrontIndex(&peer->_sendBuffer);
 	LONG rear = RingBuffer_GetRearIndex(&peer->_sendBuffer);
 	DWORD remainSize = RingBuffer_GetCurrentSize(&peer->_sendBuffer, front, rear);
 
 	if (remainSize > 0 || peer->_sendOverlap._onFlightList != NULL)
 	{
-		JhNet_SendPost(peer);
-		return;
+		if (InterlockedCompareExchangeNoFence(&peer->_onSend, 1, 0) == 0)
+		{
+			JhNet_SendPost(peer);
+			goto exit;
+		}
 	}
 	
-	InterlockedExchange(&peer->_onSend, 0);
+exit:
 	Peer_DecRefCount(peer);
 }
 
